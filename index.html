@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مجموعة السواعد</title>
+<meta name="theme-color" content="#00463c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="السواعد">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+html,body{margin:0;height:100%;background:#fff;font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0}
+#bar{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;z-index:5;display:none;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 14px 40px rgba(15,23,42,.25);padding:12px 14px;gap:12px;align-items:center;max-width:520px;margin:0 auto}
+#bar img{width:52px;height:52px;border-radius:14px;flex-shrink:0}
+#bar p{margin:0;font-size:14px;line-height:1.6;color:#334155;flex:1}
+#bar b{color:#0f172a}
+#bar button{border:0;border-radius:12px;min-height:42px;padding:0 14px;font:700 14px inherit;cursor:pointer}
+#go{background:#00463c;color:#fff}#x{background:#f1f5f9;color:#334155}
+#fb{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:20px}
+#fb a{background:#00463c;color:#fff;text-decoration:none;border-radius:14px;padding:12px 18px;font-weight:700}
+</style>
+</head>
+<body>
+<iframe id="app" title="برامج مجموعة السواعد" allow="microphone; clipboard-read; clipboard-write; fullscreen"></iframe>
+<div id="fb"><img src="icon-192.png" width="96" height="96" alt="شعار مجموعة السواعد"><p>إن لم يظهر البرنامج، افتحه مباشرة:</p><a id="direct" href="#">فتح برامج السواعد</a></div>
+<div id="bar" role="dialog" aria-live="polite"><img src="apple-touch-icon.png" alt="شعار مجموعة السواعد"><p id="msg"></p><button id="go" type="button">تثبيت</button><button id="x" type="button" aria-label="إغلاق">✕</button></div>
+<script>
+var EXEC="https://script.google.com/macros/s/AKfycbzzc3xVQLBmhSo5B-3gftoteZX6mAODv_iOHr6kK9NbaCZn7Tz7kmXL-cjK9nyXzxbAiQ/exec";
+var APPS={tasks:"",erp:"?app=erp",hr:"?app=hr",saudi:"?app=saudi",portal:"?app=portal"};
+var q=new URLSearchParams(location.search),a=q.get("app");var src=EXEC+(a&&APPS[a]!==undefined?APPS[a]:"?app=portal");
+var f=document.getElementById("app");f.src=src;document.getElementById("direct").href=src;
+var loaded=false;f.addEventListener("load",function(){loaded=true});setTimeout(function(){if(!loaded)document.getElementById("fb").style.display="flex"},20000);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+var standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),crios=/CriOS/.test(ua);
+var bar=document.getElementById("bar"),msg=document.getElementById("msg"),go=document.getElementById("go"),dp=null;
+function seen(){try{return localStorage.getItem("alsawaed_install_seen")==="1"}catch(e){return false}}
+function hide(){bar.style.display="none";try{localStorage.setItem("alsawaed_install_seen","1")}catch(e){}}
+document.getElementById("x").onclick=hide;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(standalone)return;msg.innerHTML="<b>ثبّت مجموعة السواعد</b><br>أيقونة بشعار المجموعة على سطح المكتب وتفتح كبرنامج مستقل.";go.style.display="";bar.style.display="flex"});
+go.onclick=function(){if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;hide()})}else hide()};
+window.addEventListener("appinstalled",hide);
+if(!standalone&&ios&&(q.get("install")==="1"||!seen())){msg.innerHTML="<b>أضف السواعد إلى الشاشة الرئيسية</b><br>اضغط زر المشاركة "+(crios?"بجانب شريط العنوان":"أسفل الشاشة")+" ← «إضافة إلى الشاشة الرئيسية» ← إضافة.";go.textContent="حسناً";bar.style.display="flex"}
+</script>
+</body>
+</html>
