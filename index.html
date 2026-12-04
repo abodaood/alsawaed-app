@@ -27,13 +27,14 @@ html,body{margin:0;height:100%;background:#fff;font-family:"IBM Plex Sans Arabic
 </style>
 </head>
 <body>
-<iframe id="app" title="برامج مجموعة السواعد" allow="microphone; clipboard-read; clipboard-write; fullscreen"></iframe>
+<iframe id="app" title="برامج مجموعة السواعد" allow="microphone; geolocation; clipboard-read; clipboard-write; fullscreen"></iframe>
 <div id="fb"><img src="icon-192.png" width="96" height="96" alt="شعار مجموعة السواعد"><p>إن لم يظهر البرنامج، افتحه مباشرة:</p><a id="direct" href="#">فتح برامج السواعد</a></div>
 <div id="bar" role="dialog" aria-live="polite"><img src="apple-touch-icon.png" alt="شعار مجموعة السواعد"><p id="msg"></p><button id="go" type="button">تثبيت</button><button id="x" type="button" aria-label="إغلاق">✕</button></div>
 <script>
 var EXEC="https://script.google.com/macros/s/AKfycbzzc3xVQLBmhSo5B-3gftoteZX6mAODv_iOHr6kK9NbaCZn7Tz7kmXL-cjK9nyXzxbAiQ/exec";
 var APPS={tasks:"",erp:"?app=erp",hr:"?app=hr",saudi:"?app=saudi",portal:"?app=portal"};
 var q=new URLSearchParams(location.search),a=q.get("app");var src=EXEC+(a&&APPS[a]!==undefined?APPS[a]:"?app=portal");
+var vv=q.get("v");if(vv==="pc"||vv==="m"){a=a||"erp";src=EXEC+(APPS[a]||"?app=erp")+((APPS[a]||"?").indexOf("?")>=0?"&":"?")+"v="+vv;var ml=document.querySelector('link[rel=manifest]');if(ml)ml.href="manifest-"+vv+".webmanifest";document.title=vv==="pc"?"السواعد ERP – كمبيوتر":"السواعد ERP – جوال";var at=document.querySelector('meta[name=apple-mobile-web-app-title]');if(at)at.content="السواعد ERP"}
 var f=document.getElementById("app");f.src=src;document.getElementById("direct").href=src;
 var loaded=false;f.addEventListener("load",function(){loaded=true});setTimeout(function(){if(!loaded)document.getElementById("fb").style.display="flex"},20000);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
